@@ -83,6 +83,7 @@ def register(
         ativo=resultado.confirmado,
         pendente_revisao=not resultado.confirmado,
         motivo_pendencia=resultado.motivo,
+        nome_portal=resultado.nome_portal,
     )
     registrar_aceite_obrigatorios(analista, request)
     db.add(analista)

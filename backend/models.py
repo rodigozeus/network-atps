@@ -101,6 +101,9 @@ class Analista(Base):
     ativo: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     pendente_revisao: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     motivo_pendencia: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    # Nome que o Portal tem para o CPF quando o nome informado não confere. Só o admin vê
+    # (a pessoa não: o CPF pode ser de outra pessoa); apagado quando o vínculo é confirmado.
+    nome_portal: Mapped[str | None] = mapped_column(String(200), nullable=True)
     termo_versao_notificada: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)
     atualizado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc, onupdate=now_utc)

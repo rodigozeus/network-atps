@@ -78,6 +78,11 @@ export default function EditarUsuarioModal({ analista, onClose, onSaved }: Props
             <div className={styles.formGroupFull}>
               <label className={styles.formLabel}>Nome</label>
               <input className={styles.formInput} name="nome" value={form.nome ?? ''} onChange={handleChange} required />
+              {analista.nome_portal && (
+                <small style={{ color: '#b45309', marginTop: 4 }}>
+                  No Portal da Transparência: <strong>{analista.nome_portal}</strong>
+                </small>
+              )}
             </div>
 
             <div className={styles.formGroup}>

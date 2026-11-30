@@ -85,6 +85,7 @@ def reverificar_vinculos(db: Session, agora: datetime) -> None:
             conta.vinculo_manual = False
             conta.vinculo_suspenso_em = None
             conta.motivo_pendencia = None
+            conta.nome_portal = None
             contagem["confirmado"] += 1
         elif resultado.status == StatusVerificacao.nao_encontrado:
             if conta.vinculo_manual:

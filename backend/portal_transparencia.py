@@ -59,6 +59,7 @@ class Exercicio:
 class ResultadoVerificacao:
     status: StatusVerificacao
     exercicio: Exercicio | None = None
+    nome_portal: str | None = None  # só em nome_divergente, para o admin conferir
 
     @property
     def confirmado(self) -> bool:
@@ -239,9 +240,13 @@ def consultar_situacao_atps(cpf_limpo: str, nome_informado: str | None) -> Resul
         return ResultadoVerificacao(StatusVerificacao.nao_encontrado)
 
     if nome_informado is not None:
-        registros_atps = [r for r in registros_atps if nomes_conferem(nome_informado, _nome_oficial(r))]
-        if not registros_atps:
-            return ResultadoVerificacao(StatusVerificacao.nome_divergente)
+        conferem = [r for r in registros_atps if nomes_conferem(nome_informado, _nome_oficial(r))]
+        if not conferem:
+            nomes = sorted({n for n in (" ".join(_nome_oficial(r).split()) for r in registros_atps) if n})
+            return ResultadoVerificacao(
+                StatusVerificacao.nome_divergente, nome_portal=" / ".join(nomes)[:200] or None,
+            )
+        registros_atps = conferem
 
     # Mais de um vínculo ATPS ativo com exercícios diferentes: não dá para escolher
     exercicios = {(e.orgao_sigla, e.unidade): e for e in map(_exercicio, registros_atps) if e}

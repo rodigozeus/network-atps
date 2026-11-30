@@ -33,6 +33,7 @@ def _confirmar_vinculo_manual(analista: Analista) -> None:
     suspensão. A reverificação automática não suspende mais esta conta."""
     analista.pendente_revisao = False
     analista.motivo_pendencia = None
+    analista.nome_portal = None
     analista.vinculo_suspenso_em = None
     analista.vinculo_manual = True
     analista.cpf_verificado_em = datetime.now(timezone.utc)

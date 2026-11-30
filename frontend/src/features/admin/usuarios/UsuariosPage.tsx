@@ -228,7 +228,17 @@ export default function UsuariosPage() {
             <tbody>
               {items.map((a) => (
                 <tr key={a.id} className={a.pendente_revisao ? styles.rowPendente : undefined}>
-                  <td>{a.nome}</td>
+                  <td>
+                    {a.nome}
+                    {a.nome_portal && (
+                      <div
+                        style={{ fontSize: 'var(--font-xs)', color: '#b45309', marginTop: 2 }}
+                        title="Nome registrado no Portal da Transparência para o CPF informado"
+                      >
+                        No Portal: <strong>{a.nome_portal}</strong>
+                      </div>
+                    )}
+                  </td>
                   <td>{a.email_pessoal}</td>
                   <td>{a.ministerio_sigla ?? a.ministerio ?? '—'}</td>
                   <td>

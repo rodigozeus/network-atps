@@ -24,6 +24,8 @@ export interface AnalistaAdminOut {
   ativo: boolean
   pendente_revisao: boolean
   motivo_pendencia: string | null
+  /** nome do Portal da Transparência para o CPF, quando o nome informado não confere */
+  nome_portal: string | null
   perfil_oculto: boolean
   cpf_verificado_em: string | null
   vinculo_manual: boolean

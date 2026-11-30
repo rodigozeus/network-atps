@@ -426,6 +426,7 @@ class AnalistaAdminOut(BaseModel):
     ativo: bool
     pendente_revisao: bool = False
     motivo_pendencia: str | None = None
+    nome_portal: str | None = None
     perfil_oculto: bool = False
     cpf_verificado_em: datetime | None = None
     vinculo_manual: bool = False

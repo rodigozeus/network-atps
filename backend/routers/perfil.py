@@ -235,9 +235,11 @@ def regularizar(
             analista.cpf_verificado_em = datetime.now(timezone.utc)
             analista.vinculo_manual = False
             analista.motivo_pendencia = None
+            analista.nome_portal = None
         elif resultado.status != StatusVerificacao.inconclusivo:
             # Conta já existente: não é bloqueada aqui — o administrador é alertado.
             analista.motivo_pendencia = f"Atualização cadastral: {resultado.motivo}"
+            analista.nome_portal = resultado.nome_portal
 
     if "termos" in pendencias:
         registrar_aceite_obrigatorios(analista, request)
