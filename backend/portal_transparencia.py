@@ -76,17 +76,22 @@ def _normalizar(texto: str) -> str:
     return " ".join(sem_acento.upper().split())
 
 
+ABREVIACOES_NOME = {"JR": "JUNIOR"}
+
+
 def _tokens_nome(nome: str) -> list[str]:
-    return [t for t in _normalizar(nome).split() if t not in PARTICULAS_NOME]
+    tokens = _normalizar(nome).replace(".", " ").split()
+    return [ABREVIACOES_NOME.get(t, t) for t in tokens if t not in PARTICULAS_NOME]
 
 
 def nomes_conferem(informado: str, oficial: str) -> bool:
-    """Aceita nome abreviado: primeiro e último nomes iguais e todos os nomes
-    informados presentes no nome oficial."""
+    """Aceita nome abreviado: primeiro nome igual e todos os nomes informados
+    (pelo menos dois) presentes no nome oficial. Não exige o último sobrenome:
+    é comum omiti-lo ("Marianna Menezes" para MARIANNA MENEZES DA SILVA)."""
     inf, ofi = _tokens_nome(informado), _tokens_nome(oficial)
     if len(inf) < 2 or not ofi:
         return False
-    return inf[0] == ofi[0] and inf[-1] == ofi[-1] and set(inf) <= set(ofi)
+    return inf[0] == ofi[0] and set(inf) <= set(ofi)
 
 
 # --- Função comissionada ---
