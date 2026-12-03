@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
-  IconAdjustmentsHorizontal, IconChevronDown, IconLayoutGrid, IconList, IconSearch, IconSparkles, IconStar, IconStarFilled,
+  IconAdjustmentsHorizontal, IconChevronDown, IconLayoutGrid, IconList, IconSearch, IconSparkles, IconStar, IconStarFilled, IconX,
 } from '@tabler/icons-react'
 import { buscaApi } from '@shared/api/busca'
 import { favoritosApi } from '@shared/api/favoritos'
@@ -68,6 +68,16 @@ export default function SearchPage() {
       const n = new URLSearchParams(p)
       if (valor) n.set(chave, valor)
       else n.delete(chave)
+      return n
+    }, { replace: true })
+  }, [setParams])
+
+  // tira todos os filtros e o texto da busca, mantendo o resto do endereço
+  const limparFiltros = useCallback(() => {
+    setTexto('')
+    setParams((p) => {
+      const n = new URLSearchParams(p)
+      for (const k of ['q', 'unidade', 'tema', 'favoritos', 'novidades']) n.delete(k)
       return n
     }, { replace: true })
   }, [setParams])
@@ -184,10 +194,11 @@ export default function SearchPage() {
   // ordenação): sem isso, a linha passava do espaço e o campo de busca era espremido
   useLayoutEffect(() => {
     medirToolbar()
-  }, [medirToolbar, novidades.size, filtros.unidade, filtros.tema, filtros.soFavoritos, filtros.soNovidades, temas.length])
+  }, [medirToolbar, novidades.size, filtros.q, filtros.unidade, filtros.tema, filtros.soFavoritos, filtros.soNovidades, temas.length])
 
   const ativos = [filtros.unidade, filtros.tema].filter(Boolean).length
     + (filtros.soFavoritos ? 1 : 0) + (filtros.soNovidades ? 1 : 0)
+  const temFiltro = ativos > 0 || !!filtros.q
 
   const trocarVista = () => {
     const nova: Vista = vista === 'cards' ? 'linhas' : 'cards'
@@ -258,6 +269,13 @@ export default function SearchPage() {
                   {novidades.size > 0 && <span className={styles.badgeClaro}>{novidades.size}</span>}
                 </button>
               )}
+              {temFiltro && (
+                <button type="button" className={[styles.filtro, styles.limpar].join(' ')} onClick={limparFiltros}
+                  title="Tirar todos os filtros e o texto da busca">
+                  <IconX size={18} aria-hidden />
+                  Limpar
+                </button>
+              )}
             </div>
             <button type="button" className={styles.vistaBtn} onClick={trocarVista} data-trocou={trocouVista % 2}
               aria-label={vista === 'cards' ? 'Ver em lista' : 'Ver em cards'} title={vista === 'cards' ? 'Ver em lista' : 'Ver em cards'}>
@@ -275,7 +293,10 @@ export default function SearchPage() {
         ) : erro && !visiveis.length ? (
           <p className={styles.empty}>{erro}</p>
         ) : !visiveis.length ? (
-          <p className={styles.empty}>{filtros.soNovidades ? 'Nenhum favorito com novidades no momento.' : 'Nenhuma pessoa encontrada para essa busca.'}</p>
+          <div className={styles.empty}>
+            <p>{filtros.soNovidades ? 'Nenhum favorito com novidades no momento.' : 'Nenhuma pessoa encontrada para essa busca.'}</p>
+            {temFiltro && <button type="button" className={styles.filtro} onClick={limparFiltros}>Limpar filtros</button>}
+          </div>
         ) : (
           <>
           {aproximado && (

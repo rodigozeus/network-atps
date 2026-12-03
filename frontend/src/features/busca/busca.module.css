@@ -127,6 +127,16 @@
   display: none;
 }
 
+.limpar {
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+}
+
+.limpar:hover {
+  color: var(--ink);
+}
+
 .btnFiltros[aria-expanded='true'] {
   border-color: var(--color-primary);
   color: #b8330c;
@@ -222,6 +232,10 @@
   text-align: center;
   color: var(--muted);
   padding: 40px 0;
+}
+
+div.empty p {
+  margin: 0 0 16px;
 }
 
 .vazio {
