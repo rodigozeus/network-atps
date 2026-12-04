@@ -1,6 +1,6 @@
 """Dados fictícios para a homologação.
 
-Cria perfis inventados (nomes, e-mails @exemplo.invalid, CPFs gerados) lotados em unidades
+Cria perfis inventados (nomes, e-mails @ficticio.redeatps.org, CPFs gerados) lotados em unidades
 reais do SIORG, com temas do catálogo, formações e alguns favoritos. Nada vem de pessoas reais.
 
 Só roda com AMBIENTE=homolog e com um banco cujo nome contém "homolog", para não tocar em
@@ -33,7 +33,9 @@ from models import (
     UnidadeSiorg,
 )
 
-DOMINIO = "@exemplo.invalid"  # domínio reservado (RFC 2606): nenhum e-mail sai para fora
+# Subdomínio da Rede sem servidor de e-mail: nada é entregue. (".invalid" seria o natural, mas a
+# validação de e-mail da API recusa domínios reservados.)
+DOMINIO = "@ficticio.redeatps.org"
 
 PRENOMES = [
     "Ana", "Beatriz", "Carla", "Daniela", "Eduarda", "Fernanda", "Gabriela", "Helena", "Isabela",

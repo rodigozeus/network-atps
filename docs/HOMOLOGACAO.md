@@ -46,7 +46,7 @@ Nada de dados pessoais de produção. A homologação tem:
 - **Tabelas de referência** copiadas de produção: unidades do SIORG e o catálogo de temas,
   sem autoria (`deploy/homolog/copiar_referencia.sh`, no servidor).
 - **Perfis fictícios** (`backend/semear_homolog.py`): nomes inventados, e-mails
-  `pessoaNNN@exemplo.invalid`, CPFs gerados, lotados em unidades reais, com temas, formações e
+  `pessoaNNN@ficticio.redeatps.org`, CPFs gerados, lotados em unidades reais, com temas, formações e
   favoritos. Todos com a mesma senha. O script só roda com `AMBIENTE=homolog` num banco
   `*homolog*`.
 
@@ -67,7 +67,7 @@ verdade. Prefira testar com o seu CPF e apagar a conta depois.
 
 ## Roteiro mínimo de teste
 
-- [ ] Entrar com um perfil fictício (`pessoa001@exemplo.invalid`) e com o admin
+- [ ] Entrar com um perfil fictício (`pessoa001@ficticio.redeatps.org`) e com o admin
 - [ ] Busca: por nome, tema, órgão; botão Limpar
 - [ ] Perfil: editar lotação, temas, formação; salvar
 - [ ] Página de unidade e lista de órgãos
