@@ -1,0 +1,69 @@
+name: Deploy homologação
+
+# Cada push na branch homolog atualiza https://homolog.redeatps.org (ver docs/HOMOLOGACAO.md).
+on:
+  push:
+    branches: [homolog]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-homolog
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+    env:
+      # Fora da pasta do runner: o checkout de produção limpa aquela pasta a cada deploy.
+      HOMOLOG_DIR: /home/rodigozeus/atps-homolog
+    steps:
+      - name: Atualizar código
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$HOMOLOG_DIR"
+          [ -d "$HOMOLOG_DIR/src/.git" ] || git init -q "$HOMOLOG_DIR/src"
+          cd "$HOMOLOG_DIR/src"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" \
+            fetch -q --depth 1 "https://github.com/${{ github.repository }}" "${{ github.sha }}"
+          git checkout -q -f FETCH_HEAD
+          git clean -qffdx
+
+      - name: Escrever .env e senha do site
+        env:
+          ENV_HOMOLOG: ${{ secrets.ENV_HOMOLOG }}
+          USUARIO: ${{ secrets.HOMOLOG_USUARIO }}
+          SENHA: ${{ secrets.HOMOLOG_SENHA }}
+        run: |
+          (umask 077; printf '%s\n' "$ENV_HOMOLOG" > "$HOMOLOG_DIR/.env")
+          # Travas: a homologação nunca pode apontar para o banco de produção.
+          if ! grep -qE '^DATABASE_URL=.*/atps_homolog$' "$HOMOLOG_DIR/.env"; then
+            echo "::error::DATABASE_URL do ENV_HOMOLOG precisa terminar em /atps_homolog."; exit 1
+          fi
+          if ! grep -qx 'AMBIENTE=homolog' "$HOMOLOG_DIR/.env"; then
+            echo "::error::ENV_HOMOLOG precisa ter AMBIENTE=homolog."; exit 1
+          fi
+          if [ -z "$USUARIO" ] || [ -z "$SENHA" ]; then
+            echo "::error::Faltam os secrets HOMOLOG_USUARIO e HOMOLOG_SENHA."; exit 1
+          fi
+          # Só o hash; precisa ser legível pelo nginx dentro do container.
+          printf '%s:%s\n' "$USUARIO" "$(printf '%s' "$SENHA" | openssl passwd -apr1 -stdin)" > "$HOMOLOG_DIR/htpasswd"
+          chmod 644 "$HOMOLOG_DIR/htpasswd"
+
+      - name: Build and deploy
+        working-directory: /home/rodigozeus/atps-homolog/src
+        run: docker compose -p atps-homolog -f docker-compose.homolog.yml up -d --build --remove-orphans
+
+      - name: Run migrations
+        working-directory: /home/rodigozeus/atps-homolog/src
+        run: docker compose -p atps-homolog -f docker-compose.homolog.yml exec -T atps-api alembic upgrade head
+
+      - name: Smoke test
+        env:
+          USUARIO: ${{ secrets.HOMOLOG_USUARIO }}
+          SENHA: ${{ secrets.HOMOLOG_SENHA }}
+        run: |
+          sleep 8
+          curl -fsS -u "$USUARIO:$SENHA" http://localhost:8523/api/health
+          # sem a senha, o site tem que recusar
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8523/)" = "401"

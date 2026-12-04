@@ -1,0 +1,54 @@
+# Homologação (homolog.redeatps.org). Sobe com outro nome de projeto, para não se misturar
+# com produção:  docker compose -p atps-homolog -f docker-compose.homolog.yml up -d --build
+#
+# Diferenças em relação a docker-compose.prod.yml:
+# - sem o serviço atps-tarefas (reverificação de CPF, exclusão de contas e avisos por e-mail);
+# - porta 8523;
+# - frontend com faixa "HOMOLOGAÇÃO" e senha na frente do site (basic auth no nginx);
+# - .env e arquivo de senhas ficam em ~/atps-homolog no servidor, fora da pasta do runner.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  atps-api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    volumes:
+      - uploads:/app/uploads
+    env_file:
+      - ${HOMOLOG_DIR:?defina HOMOLOG_DIR}/.env
+    networks:
+      - internal
+      - db-network
+    logging: *logging
+    restart: unless-stopped
+
+  atps-frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_AMBIENTE: homolog
+    volumes:
+      - ./deploy/homolog/nginx-auth.conf:/etc/nginx/conf.d/00-homolog-auth.conf:ro
+      - ${HOMOLOG_DIR:?defina HOMOLOG_DIR}/htpasswd:/etc/nginx/htpasswd:ro
+    ports:
+      - "127.0.0.1:8523:80"
+    networks:
+      - internal
+    depends_on:
+      - atps-api
+    logging: *logging
+    restart: unless-stopped
+
+networks:
+  internal:
+  db-network:
+    external: true
+
+volumes:
+  uploads:

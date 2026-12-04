@@ -28,6 +28,12 @@ class Settings(BaseSettings):
     # Documentação automática (/docs, /redoc, /openapi.json) — desligada em produção.
     enable_docs: bool = False
 
+    # "producao" ou "homolog". Em homologação, o script de dados fictícios só roda com "homolog".
+    ambiente: str = "producao"
+    # Lista de e-mails separados por vírgula. Se preenchida, só esses endereços recebem e-mail
+    # (os outros envios só vão para o log). Usada na homologação para não escrever a pessoas reais.
+    email_permitidos: str | None = None
+
     class Config:
         env_file = ".env"
         extra = "ignore"

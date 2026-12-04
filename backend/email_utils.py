@@ -39,7 +39,20 @@ def _enviar_email(destinatario: str, assunto: str, corpo: str, tipo: str, essenc
         return enviado
 
 
+def _permitido(destinatario: str) -> bool:
+    if not settings.email_permitidos:
+        return True
+    permitidos = {e.strip().lower() for e in settings.email_permitidos.split(",") if e.strip()}
+    return destinatario.strip().lower() in permitidos
+
+
 def _smtp(destinatario: str, assunto: str, corpo: str) -> bool:
+    if not _permitido(destinatario):
+        logger.warning(
+            "E-mail '%s' para %s não enviado (fora de EMAIL_PERMITIDOS):\n%s",
+            assunto, destinatario, corpo,
+        )
+        return False
     if not settings.smtp_host:
         logger.warning(
             "SMTP não configurado — e-mail '%s' para %s não enviado:\n%s",

@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider } from '@features/auth/AuthContext'
 import Layout from '@shared/components/Layout'
 import RolarParaTopo from '@shared/components/RolarParaTopo'
+import FaixaAmbiente from '@shared/components/FaixaAmbiente'
 import LoginPage from '@features/auth/LoginPage'
 import RegisterPage from '@features/auth/RegisterPage'
 import ForgotPasswordPage from '@features/auth/ForgotPasswordPage'
@@ -37,6 +38,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <RolarParaTopo />
+      <FaixaAmbiente />
       <AuthProvider>
         <Routes>
           <Route path="/login" element={<LoginPage />} />

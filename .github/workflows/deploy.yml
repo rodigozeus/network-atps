@@ -38,6 +38,18 @@ jobs:
             (umask 077; echo "$NO_SECRET" > "$BACKUP")
           fi
 
+      # Cópia do banco antes de subir o código novo e rodar migrações (guarda as 10 últimas).
+      # Complementa o backup noturno (pg_dumpall), que pode ter até um dia de defasagem.
+      - name: Backup do banco antes do deploy
+        run: |
+          DIR="$HOME/backups/atps-pre-deploy"
+          mkdir -p "$DIR"
+          ARQ="$DIR/atps_db-$(date +%Y%m%d-%H%M%S)-${GITHUB_SHA::7}.dump"
+          (umask 077; docker exec postgres pg_dump -U admin -Fc atps_db > "$ARQ")
+          test -s "$ARQ"
+          ls -1t "$DIR"/*.dump | tail -n +11 | xargs -r rm --
+          echo "Backup: $ARQ ($(du -h "$ARQ" | cut -f1))"
+
       - name: Build and deploy
         run: docker compose -f docker-compose.prod.yml up -d --build
 
